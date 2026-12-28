@@ -31,14 +31,20 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Compile and publish image
-        uses: docker/build-push-action@v6
-        with:
-          context: ./frappe_docker
-          file: ./frappe_docker/images/layered/Containerfile
-          push: true
-          no-cache: true
-          tags: ghcr.io/${{ env.OWNER }}/erpnext-custom:v16
-          build-args: |
-            FRAPPE_PATH=https://github.com/frappe/frappe
-            FRAPPE_BRANCH=version-16
-            APPS_JSON_BASE64=${{ env.APPS_JSON_BASE64 }}
+        env:
+          APPS_JSON_BASE64: ${{ env.APPS_JSON_BASE64 }}
+          OWNER: ${{ env.OWNER }}
+        run: |
+          echo "=== Verificando apps.json decodificado ==="
+          echo "$APPS_JSON_BASE64" | base64 -d
+          echo ""
+          docker build \
+            --no-cache \
+            --progress=plain \
+            --build-arg=FRAPPE_PATH=https://github.com/frappe/frappe \
+            --build-arg=FRAPPE_BRANCH=version-16 \
+            --build-arg=APPS_JSON_BASE64="$APPS_JSON_BASE64" \
+            --tag="ghcr.io/${OWNER}/erpnext-custom:v16" \
+            --file=./frappe_docker/images/layered/Containerfile \
+            ./frappe_docker
+          docker push "ghcr.io/${OWNER}/erpnext-custom:v16"
