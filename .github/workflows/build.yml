@@ -32,18 +32,14 @@ jobs:
 
       - name: Compile and publish image
         env:
-          APPS_JSON_BASE64: ${{ env.APPS_JSON_BASE64 }}
           OWNER: ${{ env.OWNER }}
         run: |
-          echo "=== Verificando apps.json decodificado ==="
-          echo "$APPS_JSON_BASE64" | base64 -d
-          echo ""
-          docker build \
+          DOCKER_BUILDKIT=1 docker build \
             --no-cache \
             --progress=plain \
+            --secret id=apps_json,src=./apps.json \
             --build-arg=FRAPPE_PATH=https://github.com/frappe/frappe \
             --build-arg=FRAPPE_BRANCH=version-16 \
-            --build-arg=APPS_JSON_BASE64="$APPS_JSON_BASE64" \
             --tag="ghcr.io/${OWNER}/erpnext-custom:v16" \
             --file=./frappe_docker/images/layered/Containerfile \
             ./frappe_docker
