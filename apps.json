@@ -8,6 +8,9 @@
     "branch" : "version-16"
   },
   {
+    "url" : "https://github.com/frappe/telephony"
+  },
+  {
     "url" : "https://github.com/frappe/helpdesk",
     "branch" : "version-16"
   }
